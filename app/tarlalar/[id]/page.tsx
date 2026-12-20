@@ -271,8 +271,6 @@ export default async function TarlaSayfasi({ params }: { params: Promise<{ id: s
           </>
         )}
 
-        <ParKarti il={tarla.il} bitki={tarla.bitki} className="mt-10" />
-
         {/* Sulama suyu */}
         <section className="mt-10" aria-labelledby="su-baslik">
           <h2 id="su-baslik" className="flex items-center gap-2 text-xl font-bold">
@@ -341,6 +339,8 @@ export default async function TarlaSayfasi({ params }: { params: Promise<{ id: s
             </div>
           )}
         </section>
+
+        <ParKarti il={tarla.il} bitki={tarla.bitki} className="mt-10" />
 
         <SulamaRecetesi tarla={tarla} report={son?.rapor} />
       </main>
