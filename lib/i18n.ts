@@ -12,6 +12,7 @@ import { EN, EN_DESEN } from './ceviri-en';
 import { ES, ES_DESEN } from './ceviri-es';
 import { TR } from './ceviri-tr';
 import { AR_IGSAS, DE_IGSAS, EN_IGSAS, ES_IGSAS } from './ceviri-igsas';
+import { AR_HARITA, DE_HARITA, EN_HARITA, ES_HARITA } from './ceviri-harita';
 import { alanYaz, dekarli, dozCevir, type Dil } from './dil';
 
 export type Degiskenler = Record<string, string | number | null | undefined>;
@@ -86,10 +87,10 @@ const DOZ_TR: [RegExp, string][] = [[/’lık uygulamalarla/g, ' uygulamalarla']
 const SOZLUKLER: Record<Dil, Sozluk> = {
   // İGSAŞ sürümünde Türkçede dekar kalır: dekar → hektar sözlüğü (lib/ceviri-tr.ts) kullanılmaz
   tr: { metin: {} as typeof TR, desen: [], doz: DOZ_TR },
-  en: { metin: { ...EN, ...EN_IGSAS }, desen: EN_DESEN, doz: DOZ_EN },
-  de: { metin: { ...DE, ...DE_IGSAS }, desen: DE_DESEN, doz: DOZ_DE },
-  es: { metin: { ...ES, ...ES_IGSAS }, desen: ES_DESEN, doz: DOZ_ES },
-  ar: { metin: { ...AR, ...AR_IGSAS }, desen: AR_DESEN, doz: DOZ_AR },
+  en: { metin: { ...EN, ...EN_HARITA, ...EN_IGSAS }, desen: EN_DESEN, doz: DOZ_EN },
+  de: { metin: { ...DE, ...DE_HARITA, ...DE_IGSAS }, desen: DE_DESEN, doz: DOZ_DE },
+  es: { metin: { ...ES, ...ES_HARITA, ...ES_IGSAS }, desen: ES_DESEN, doz: DOZ_ES },
+  ar: { metin: { ...AR, ...AR_HARITA, ...AR_IGSAS }, desen: AR_DESEN, doz: DOZ_AR },
 };
 
 function cevir(m: string, S: Sozluk, dil: Dil): string {

@@ -124,3 +124,78 @@ select {
   .ebru-tane { opacity: 0; }
   .ebru-toz { opacity: .6; }
 }
+
+/* Ana sayfa adım kartları: kenarında dolaşan ebru ışığı (İGSAŞ yeşili → turkuaz → altın) ve ince kâğıt dokusu */
+@property --isik {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.isikli-kart {
+  --toprak-taban: rgba(28, 71, 52, 0.26);
+  --toprak-dalga: conic-gradient(
+    from var(--isik),
+    var(--toprak-taban) 0deg,
+    var(--toprak-taban) 190deg,
+    #1c4734 235deg,
+    #2a8c7a 268deg,
+    #e2b65c 300deg,
+    #2a8c7a 325deg,
+    #1c4734 345deg,
+    var(--toprak-taban) 360deg
+  );
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  padding: 2px;
+  /* üstte çok hafif toprak tanesi dokusu, altta dolaşan ışık */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--toprak-dalga);
+  animation: isik-don 9s linear infinite;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: 0 18px 40px -26px rgba(20, 50, 36, 0.5);
+}
+.isikli-kart::before {
+  /* sabit, bulanıklaştırılmamış yumuşak hale: her karede yeniden çizilmez */
+  content: '';
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  border-radius: 32px;
+  background: radial-gradient(60% 50% at 50% 0%, rgba(42, 140, 122, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 50% 100%, rgba(28, 71, 52, 0.18), transparent 70%);
+  opacity: 0.6;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.isikli-kart:hover {
+  --toprak-taban: rgba(42, 140, 122, 0.45);
+  transform: translateY(-4px);
+  box-shadow: 0 28px 50px -24px rgba(28, 71, 52, 0.55);
+}
+.isikli-kart:hover::before {
+  opacity: 0.75;
+}
+@media (min-width: 640px) {
+  .isikli-kart {
+    border-radius: 26px;
+  }
+}
+@keyframes isik-don {
+  to {
+    --isik: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isikli-kart {
+    animation: none;
+    --isik: 300deg;
+  }
+}
+
+/* Uydu karnesi yüklenirken akan çizgi */
+@keyframes tarama {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

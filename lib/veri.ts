@@ -1,3 +1,4 @@
+import type { NumunePlani, Sinir } from './harita';
 /** Veritabanı tablolarının tipleri (supabase/schema.sql ile aynı). */
 import { DILLER, type Dil } from './dil';
 import type { SulamaYontemi } from './sulama';
@@ -16,6 +17,10 @@ export type Tarla = {
   sulama: SulamaYontemi;
   sulama_suresi_saat: number | null;
   notlar: string | null;
+  /** Haritada işaretlenen sınır (guncelleme-harita.sql ile eklenen sütun; eski kurulumda yok) */
+  sinir?: Sinir | null;
+  /** Toprak numune planı ve sahada alınanlar */
+  numune?: NumunePlani | null;
   olusturma: string;
   guncelleme: string;
 };

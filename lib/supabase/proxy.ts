@@ -22,8 +22,12 @@ export async function updateSession(request: NextRequest) {
   });
 
   // createServerClient ile getClaims arasına kod koymayın (oturum rastgele kapanabilir).
-  const { data } = await supabase.auth.getClaims();
-  const girisli = !!data?.claims;
+  // Eski/bozuk oturum çerezi yenilenirken Supabase takılırsa sayfa beklemesin: 4 sn sonra girişsiz say.
+  const sonuc = await Promise.race([
+    supabase.auth.getClaims().catch(() => null),
+    new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+  ]);
+  const girisli = !!sonuc?.data?.claims;
   const yol = request.nextUrl.pathname;
 
   const yonlendir = (hedef: string, sonra?: string) => {

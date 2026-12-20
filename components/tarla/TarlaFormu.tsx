@@ -9,6 +9,7 @@ import { ZKART_BITKILERI } from '@/lib/bitki';
 import { SULAMA_YONTEMLERI, type SulamaYontemi } from '@/lib/sulama';
 import { createClient } from '@/lib/supabase/client';
 import { ulkeBirimi, ulkeBul, type Ulke } from '@/lib/bolgeler';
+import { gorusOku } from '@/lib/harita';
 import { UlkeSecenekleri, useIlSecenekleri } from '@/components/UlkeSecimi';
 import { DE_LANDKREISE } from '@/lib/almanya';
 import { ISTANBUL_ILCELERI, parseNumber } from '@/lib/toprak';
@@ -16,7 +17,7 @@ import type { Tarla } from '@/lib/veri';
 
 const BITKILER = ZKART_BITKILERI;
 
-export function TarlaFormu({ tarla }: { tarla?: Tarla }) {
+export function TarlaFormu({ tarla, devam }: { tarla?: Tarla; devam?: 'harita' | 'analiz' }) {
   const { dil, t: tx } = useDil();
   const router = useRouter();
   const [ad, setAd] = useState(tarla?.ad ?? '');
@@ -73,7 +74,16 @@ export function TarlaFormu({ tarla }: { tarla?: Tarla }) {
       : await supabase.from('tarlalar').insert(kayit).select('id').single();
     setKaydediliyor(false);
     if (error || !data) return setHata(tx("Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."));
-    router.push(`/tarlalar/${data.id}`);
+    // Ana sayfa haritasından gelindiyse sınırı işaretlemeye geç
+    router.push(
+      tarla
+        ? `/tarlalar/${data.id}`
+        : devam === 'analiz'
+          ? `/tarlalar/${data.id}/analiz/yeni`
+          : devam === 'harita' || gorusOku()
+            ? `/tarlalar/${data.id}/harita`
+            : `/tarlalar/${data.id}`,
+    );
     router.refresh();
   };
 

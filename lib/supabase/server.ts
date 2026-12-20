@@ -23,7 +23,11 @@ export async function createClient() {
 /** Giriş yapmış kullanıcının kimliği (yoksa null). Yetki kararları için getClaims kullanılır. */
 export async function oturumKullanici() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const id = data?.claims?.sub as string | undefined;
+  // Supabase takılırsa sayfa sonsuza dek beklemesin
+  const sonuc = await Promise.race([
+    supabase.auth.getClaims().catch(() => null),
+    new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+  ]);
+  const id = sonuc?.data?.claims?.sub as string | undefined;
   return { supabase, kullaniciId: id ?? null };
 }

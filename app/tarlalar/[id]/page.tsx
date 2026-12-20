@@ -1,7 +1,10 @@
 import { ceviriAl } from '@/lib/dilSunucu';
-import { ChevronLeft, ChevronRight, Droplets, FilePlus2, Pencil } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Droplets, FilePlus2, MapPinned, Pencil } from 'lucide-react';
+import { ilerleme } from '@/lib/harita';
 import { DILLER } from '@/lib/dil';
 import Link from 'next/link';
+import { TarlaPaneliD } from '@/components/harita/dinamik';
+import type { PanelVerisi } from '@/components/harita/TarlaPaneli';
 import { notFound } from 'next/navigation';
 import { IndeksSeyri, Karsilastirma, SulamaRecetesi } from '@/components/analiz/Sonuc';
 import { ParKarti } from '@/components/ParKarti';
@@ -60,15 +63,48 @@ export default async function TarlaSayfasi({ params }: { params: Promise<{ id: s
     .filter((a) => a.indeks != null)
     .map((a) => ({ tarih: new Date(a.analiz_tarihi).toLocaleDateString(DILLER[tx.dil].locale, { month: 'short', year: 'numeric' }), indeks: a.indeks! }));
 
+  // Sınırı çizilmiş tarlada 3B panel; çizilmemişse eski üst kart
+  const panel: PanelVerisi | null = tarla.sinir
+    ? {
+        id: tarla.id,
+        ad: tarla.ad,
+        rozetler: [
+          tx(tarla.bitki),
+          tx(SULAMA_YONTEMLERI[tarla.sulama].ad),
+          [tarla.konum, tarla.ilce, ilGoster(tarla.il, tx.dil)].filter(Boolean).join(', '),
+        ].filter(Boolean),
+        alanDa: tarla.alan_dekar,
+        sinir: tarla.sinir,
+        plan: tarla.numune?.bolgeler?.length ? tarla.numune : null,
+        indeks: son ? (son.indeks ?? kaliteIndeksi(son.rapor)?.yuzde ?? null) : null,
+        sinifAd: sinif?.ad ?? null,
+        sinifRenk: sinif?.renk ?? null,
+        analizId: son?.id ?? null,
+        analizTarihi: son ? tarihYaz(son.analiz_tarihi, tx.dil) : null,
+        analizSayisi: analizler.length,
+        seyir,
+        dikkat: sorunlar.map((x) => ({
+          ad: tx(PARAMS[x.key].label),
+          etiket: tx(x.classification?.label ?? ''),
+          ton: x.classification?.tone === 'sorun' ? ('sorun' as const) : ('dikkat' as const),
+        })),
+      }
+    : null;
+
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f0e6]">
       <AppHeader aktif="tarlalar" />
       <IklimKaydi iklim={iklim}>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8">
+      <main className={`mx-auto w-full ${panel ? 'max-w-7xl' : 'max-w-5xl'} flex-1 px-5 py-10 sm:px-8`}>
         <Link href="/tarlalar" className="inline-flex items-center gap-1 text-sm font-semibold text-[#476456]">
           <ChevronLeft size={16} /> {' '}{tx("Tarlalarım")}
         </Link>
 
+        {panel ? (
+          <div className="mt-3">
+            <TarlaPaneliD v={panel} />
+          </div>
+        ) : (
         <div className="relative mt-3 overflow-hidden rounded-[32px] bg-[#121410] text-white">
           <div className="absolute inset-0 bg-[url('/toprak.jpg')] bg-cover bg-center" aria-hidden />
           <div className="absolute inset-0 bg-gradient-to-r from-[#121410]/95 via-[#121410]/65 to-[#121410]/30" aria-hidden />
@@ -113,6 +149,47 @@ export default async function TarlaSayfasi({ params }: { params: Promise<{ id: s
             </div>
           </div>
         </div>
+        )}
+
+        {/* Tarlamdan toprak al: harita, bölgeler, numune noktaları */}
+        {(() => {
+          const plan = tarla.numune?.bolgeler?.length ? tarla.numune : null;
+          if (panel) return null;
+          const toplam = plan ? plan.bolgeler.reduce((t, b) => t + ilerleme(b).toplam, 0) : 0;
+          const biten = plan ? plan.bolgeler.reduce((t, b) => t + ilerleme(b).biten, 0) : 0;
+          return (
+            <section className="mt-6 flex flex-wrap items-center gap-5 rounded-[26px] border border-[#cfe3c8] bg-gradient-to-br from-[#f3faf0] to-white p-6">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#238f61] text-white">
+                <MapPinned size={24} />
+              </span>
+              <div className="min-w-[220px] flex-1">
+                <h2 className="text-lg font-bold text-[#17352a]">
+                  {!plan ? tx('Tarlamdan toprak al') : plan.bitti ? tx('Numuneler alındı') : tx('Numune alma sürüyor')}
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-[#4b5a50]">
+                  {!plan
+                    ? tx('Tarlanızı haritada işaretleyin; bölgeleri, numune noktalarını ve toprağın nasıl alınacağını adım adım gösterelim.')
+                    : plan.bitti
+                      ? tx('{a} bölgenin numunesi hazır. Laboratuvar sonuçları gelince "Toprak analizi ekle" ile yükleyin.', { a: plan.bolgeler.length })
+                      : tx('{a} bölge · {b}/{c} nokta tamamlandı', { a: plan.bolgeler.length, b: biten, c: toplam })}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {plan && (
+                  <Link href={`/tarlalar/${tarla.id}/harita`} className="rounded-full border border-[#cfd8cc] bg-white px-4 py-2.5 text-sm font-semibold text-[#1d2a22] hover:bg-[#f5f8f4]">
+                    {tx('Sınırı düzenle')}
+                  </Link>
+                )}
+                <Link
+                  href={`/tarlalar/${tarla.id}/${plan ? 'numune' : 'harita'}`}
+                  className="rounded-full bg-[#238f61] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1d7d54]"
+                >
+                  {!plan ? tx('Tarlamı işaretle') : plan.bitti ? tx('Laboratuvar listesi') : tx('Numune almaya devam')} →
+                </Link>
+              </div>
+            </section>
+          );
+        })()}
 
         {!son ? (
           <Link
