@@ -79,10 +79,9 @@ export async function AppHeader({ aktif, seffaf = false }: { aktif?: 'tarlalar' 
             </>
           ) : (
             <>
-              <Link href="/ornek" className={`hidden whitespace-nowrap rounded-full min-[420px]:block px-2.5 py-2 text-[13px] sm:px-3 sm:text-sm font-semibold ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{m.ornekRapor}</Link>
-              {ceviriVar && <Link href="/noksanliklar" className={`hidden rounded-full px-3 py-2 text-sm font-semibold sm:block ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{m.noksanliklar}</Link>}
-              {ceviriVar && <Link href="/besinler" className={`hidden rounded-full px-3 py-2 text-sm font-semibold sm:block ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{m.besinler}</Link>}
-              <Link href="/#ornek" className={`hidden rounded-full px-3 py-2 text-sm font-semibold md:block ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{m.ornekAlma}</Link>
+              {/* İki başlangıç: giriş → tarla ekle → haritaya ya da analiz yüklemeye */}
+              <Link href={`/giris?sonra=${encodeURIComponent('/tarlalar/yeni?devam=harita')}`} className={`hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold min-[420px]:block ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{ceviriFonk(dil)('Tarlamdan toprak al')}</Link>
+              <Link href={`/giris?sonra=${encodeURIComponent('/tarlalar/yeni?devam=analiz')}`} className={`hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold md:block ${seffaf ? 'text-white/80 hover:text-white' : 'text-[#3e5248] hover:bg-[#f0f5f1]'}`}>{ceviriFonk(dil)('Toprak analizimi yorumla')}</Link>
               <Link
                 href="/giris"
                 className={`ml-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold ${seffaf ? 'border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20' : 'bg-[#238f61] text-white hover:bg-[#1d7d54]'}`}

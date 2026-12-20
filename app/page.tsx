@@ -1,4 +1,4 @@
-import { ArrowRight, Droplets, FileText, GitCompareArrows, MapPinned } from 'lucide-react';
+import { ArrowRight, FileText, MapPinned } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { ulkeGecerli } from '@/lib/bolgeler';
@@ -6,9 +6,9 @@ import { AnaHaritaD } from '@/components/harita/dinamik';
 import { GorununceYukle } from '@/components/Gorununce';
 import { DilSecici } from '@/components/DilSecici';
 import { EbruGiris, YuzenMenu } from '@/components/VideoGiris';
-import { DerinlikCizimi, SiteFooter, ZikzakCizimi } from '@/components/site';
+import { SiteFooter } from '@/components/site';
 import { oturumKullanici } from '@/lib/supabase/server';
-import { alanYaz, DILLER, dozCevir, modullerAcik } from '@/lib/dil';
+import { DILLER, modullerAcik } from '@/lib/dil';
 import { ceviriAl } from '@/lib/dilSunucu';
 import { MARKA, markaAdi } from '@/lib/marka';
 import { SITE_URL } from '@/lib/site';
@@ -56,11 +56,6 @@ const OGUTLER = [
   { b: 'Her tarlaya aynı reçete masraftır.', d: 'Her tarla, hatta tarlanın her bölgesi ayrıdır; ihtiyaca göre gübreleme boşa giden parayı keser.' },
 ];
 
-const OZELLIK_IKONLARI = [MapPinned, GitCompareArrows, Droplets];
-
-/** "**kalın**" işaretli metni <strong> ile yazar */
-const kalin = (metin: string) =>
-  metin.split(/\*\*(.+?)\*\*/).map((parca, i) => (i % 2 ? <strong key={i}>{parca}</strong> : parca));
 
 export default async function AnaSayfa() {
   const { dil, t, tx } = await ceviriAl();
@@ -84,10 +79,8 @@ export default async function AnaSayfa() {
   const sh = t.sahne;
   const mn = t.menu;
   const a = t.ana;
-  const o = a.onizleme;
   // Su karnesi, noksanlık ve besin rehberi henüz yalnızca Türkçe: Almancada yalnız çevrilmiş modüller gösterilir
   const MODULLER = MODUL_YOLLARI.map((y, k) => ({ ...y, ...a.moduller[k] })).filter((x) => modullerAcik(dil) || x.href === '/ornek');
-  const OZELLIKLER = a.ozellikler.map((x, k) => ({ ...x, i: OZELLIK_IKONLARI[k] }));
   const veri = {
     ...YAPILANDIRILMIS_VERI,
     '@graph': [{ ...YAPILANDIRILMIS_VERI['@graph'][0], name: markaAdi(dil), inLanguage: DILLER[dil].locale, description: t.marka.aciklama }, YAPILANDIRILMIS_VERI['@graph'][1]],
@@ -118,13 +111,7 @@ export default async function AnaSayfa() {
         linkler={[
           { href: baslat('harita'), ad: tx('Tarlamdan toprak al') },
           { href: baslat('analiz'), ad: tx('Toprak analizimi yorumla') },
-          { href: '/ornek', ad: mn.ornekRapor },
-          ...(modullerAcik(dil)
-            ? [
-                { href: '/noksanliklar', ad: mn.noksanliklar },
-                { href: '/besinler', ad: mn.besinler },
-              ]
-            : [{ href: '/giris', ad: mn.giris }]),
+          ...(girisli ? [] : [{ href: '/giris', ad: mn.giris }]),
         ]}
         cta={girisli ? { href: '/tarlalar', ad: mn.tarlalar } : { href: '/tarlalar', ad: sh.basla }}
       />
@@ -213,141 +200,6 @@ export default async function AnaSayfa() {
             <GorununceYukle yer="h-[calc(60vh+120px)] min-h-[460px] rounded-[24px] bg-[#1b1f1a]">
               <AnaHaritaD girisli={girisli} ilkUlke={ilkUlke} />
             </GorununceYukle>
-          </div>
-        </div>
-      </section>
-
-      {/* Tarla defteri */}
-      <section id="tarla-defteri" className="scroll-mt-10 px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a87a2a]">{a.defterUst}</p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">
-              {a.defterBaslik}
-            </h2>
-            <ul className="mt-10 divide-y divide-[#1d2a22]/10 border-y border-[#1d2a22]/10">
-              {OZELLIKLER.map(({ i: Ikon, t, d }) => (
-                <li key={t} className="flex gap-5 py-6">
-                  <Ikon size={22} strokeWidth={1.6} className="mt-1 shrink-0 text-[#2f7a4f]" />
-                  <div>
-                    <h3 className="text-lg font-semibold">{t}</h3>
-                    <p className="mt-1.5 text-[15px] leading-7 text-[#5e6a60]">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Uygulama önizlemesi */}
-          <div className="relative mx-auto w-full max-w-sm">
-            <div className="absolute -inset-3 -z-0 rounded-[38px] sm:-inset-6 sm:rounded-[44px] bg-[url('/hasat.jpg')] bg-cover bg-center opacity-90" aria-hidden />
-            <div className="relative rounded-[30px] bg-white p-5 shadow-[0_40px_80px_-20px_rgba(18,20,16,0.45)] sm:p-6">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="text-lg font-bold">{o.tarla}</div>
-                  <div className="mt-1 text-xs text-[#6d786f]">{o.bitki} · {o.sulama} · {alanYaz(12, dil)}</div>
-                </div>
-                <div className="text-right">
-                  <div className="font-display text-4xl font-medium leading-none">64</div>
-                  <div className="mt-1 text-xs font-semibold text-[#3f8f3a]">▲ 8 · {o.durum}</div>
-                </div>
-              </div>
-              <div className="mt-6">
-                <div className="text-xs font-medium text-[#6d786f]">{o.damla}</div>
-                <div className="mt-2 flex h-8 overflow-hidden rounded-xl text-[11px] font-semibold">
-                  <div className="flex w-1/4 items-center justify-center bg-[#e4eef1] text-[#3d5a66]">{o.su}</div>
-                  <div className="flex w-1/2 items-center justify-center bg-[#2f7a4f] text-white">1:30–4:30 {o.gubre}</div>
-                  <div className="flex w-1/4 items-center justify-center bg-[#eef4f6] text-[#3d5a66]">{o.su}</div>
-                </div>
-              </div>
-              <ul className="mt-5 space-y-1">
-                {[
-                  ['UAN-32', 'İGSAŞ', dozCevir('14–18 L/da', dil), '168–216 L'],
-                  ['NPK 18-18-18', 'İGSAŞ', dozCevir('4 kg/da', dil), '48 kg'],
-                ].map(([u, e, d, t]) => (
-                  <li key={u} className="flex items-center justify-between gap-3 border-t border-[#1d2a22]/8 py-3 text-sm">
-                    <span className="flex flex-wrap items-center gap-2 font-semibold">
-                      <span
-                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${e === 'KIANA' ? 'bg-[#e6f4e4] text-[#1f6f4a]' : 'bg-[#1C4734] text-white'}`}
-                      >
-                        {e}
-                      </span>
-                      {u}
-                    </span>
-                    <span className="text-right">
-                      <span className="block text-xs font-semibold text-[#2f7a4f]">{d}</span>
-                      <span className="block text-[11px] text-[#6d786f]">{o.tarlaIcin} {t}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Toprak hakkında */}
-      <section className="bg-[#121410] text-white">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:py-28">
-          <blockquote>
-            <p className="font-display text-4xl font-normal leading-[1.1] tracking-[-0.02em] sm:text-5xl">
-              {a.toprakSoz1}
-              <span className="italic text-[#e2b65c]">{a.toprakSoz2}</span>
-            </p>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/65">
-              {a.toprakMetin}
-            </p>
-          </blockquote>
-          <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1">
-            <div>
-              <dt className="font-display text-3xl">%95</dt>
-              <dd className="mt-1 text-sm leading-6 text-white/60">{a.gida}</dd>
-            </div>
-            <div>
-              <dt className="font-display text-3xl">{a.kasikBaslik}</dt>
-              <dd className="mt-1 text-sm leading-6 text-white/60">{a.kasik}</dd>
-            </div>
-            <p className="text-xs text-white/35 sm:col-span-2 lg:col-span-1">{a.kaynak}</p>
-          </dl>
-        </div>
-      </section>
-
-      {/* Örnek alma rehberi */}
-      <section id="ornek" className="scroll-mt-10 px-5 py-20 sm:px-8 lg:py-28">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a87a2a]">{a.ornekUst}</p>
-          <h2 className="mt-4 max-w-2xl font-display text-4xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">
-            {a.ornekBaslik}
-          </h2>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-[28px] bg-[#fbf8f2] p-6 sm:p-8">
-              <h3 className="text-lg font-semibold">{a.nasil}</h3>
-              <div className="mt-5">
-                <ZikzakCizimi dil={dil} />
-              </div>
-              <ol className="mt-6 space-y-3 text-[15px] leading-7 text-[#3f4a42]">
-                {a.adimlar.map((m, k) => (
-                  <li key={k}><span className="font-display text-[#a87a2a]">{k + 1}.</span> {kalin(m)}</li>
-                ))}
-              </ol>
-            </div>
-            <div className="grid gap-6">
-              <div className="rounded-[28px] bg-[#fbf8f2] p-6 sm:p-8">
-                <h3 className="text-lg font-semibold">{a.derinlik}</h3>
-                <div className="mt-5">
-                  <DerinlikCizimi dil={dil} />
-                </div>
-              </div>
-              <div className="rounded-[28px] bg-[#fbf8f2] p-6 sm:p-8">
-                <h3 className="text-lg font-semibold">{a.neZaman}</h3>
-                <ul className="mt-3 space-y-2 text-[15px] leading-7 text-[#3f4a42]">
-                  {a.zamanlar.map(([b, m]) => (
-                    <li key={b}><strong>{b}</strong> {m}</li>
-                  ))}
-                  <li className="text-[#a3402a]">{a.donmus}</li>
-                </ul>
-              </div>
-            </div>
           </div>
         </div>
       </section>
